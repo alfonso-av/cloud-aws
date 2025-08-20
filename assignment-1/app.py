@@ -6,6 +6,7 @@ import jwt
 import datetime
 import os
 from datetime import timezone
+from pydantic import BaseModel
 
 app = FastAPI()
 app.secret_key = 'e9aae26be08551392be664d620fb422350a30349899fc254a0f37bfa1b945e36ff20d25b12025e1067f9b69e8b8f2ef0f767f6fff6279e5755668bf4bae88588'
@@ -20,6 +21,12 @@ users = {
         'admin': True
     }
 }
+
+# CREATE LOGIN MODEL
+class LoginSchema(BaseModel):
+    username: str
+    password: str
+
 
 security = HTTPBearer()
 
@@ -48,14 +55,15 @@ def authenticate_token(credentials: HTTPAuthorizationCredentials = Depends(secur
         raise HTTPException(status_code=401, detail='Invalid token')
 
 @app.post('/login')
-async def login(request: Request):
-    data = await request.json()
-    username = data.get('username')
-    password = data.get('password')
-    user = users.get(username)
-    if not user or user['password'] != password:
+async def login(credentials: LoginSchema):
+
+    # data = await request.json()
+    # username = data.get('username')
+    # password = data.get('password')
+    user = users.get(credentials.username)
+    if not user or user['password'] != credentials.password:
         raise HTTPException(status_code=401, detail='Unauthorized')
-    token = generate_access_token(username)
+    token = generate_access_token(credentials.username)
     return { 'authToken': token }
 
 @app.get('/')
