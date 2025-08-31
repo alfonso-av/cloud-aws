@@ -13,7 +13,7 @@ users = {
     'CAB432': 
       {"password": "supersecret", 
        "admin": False},
-       
+
     'admin': 
       {"password": "admin", 
        "admin": True}
@@ -38,10 +38,16 @@ def decode_token(token: str, secret: str):
         raise HTTPException(status_code=401, detail="Invalid token")
 
 async def authenticate_token(credentials: HTTPAuthorizationCredentials = Depends(security)):
-    if credentials.scheme.lower() != 'bearer':
+    if credentials.scheme.lower() != "bearer":
         raise HTTPException(status_code=403, detail="Invalid authentication scheme")
-    from app import app  # import inside to avoid circular import
-    return decode_token(credentials.credentials, app.secret_key)
+
+    from app import app
+    decoded = decode_token(credentials.credentials, app.secret_key)
+    user = users.get(decoded.get("username")) or {}
+    if not user:
+        raise HTTPException(status_code=401, detail="Invalid user")
+
+    return {"username": decoded["username"], "admin": user["admin"]}
 
 # Endpoint: POST /login
 @router.post("/login")

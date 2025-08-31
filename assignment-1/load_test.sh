@@ -1,6 +1,5 @@
 #!/bin/bash
 # load_test.sh
-# Simple script to stress test the transcoding service
 
 set -e
 
@@ -16,13 +15,12 @@ FILE_ID=$(curl -s -X POST "http://localhost:3000/files" \
 
 echo "Uploaded sample_input.mp4 with file_id=$FILE_ID"
 
-# 3. Launch multiple jobs in parallel
-NUM_JOBS=10
+# 3. Launch a set number of parallel jobs 
+NUM_JOBS=32
 for i in $(seq 1 $NUM_JOBS); do
-  curl -s -X POST "http://localhost:3000/jobs?file_id=$FILE_ID" \
+  curl -s -X POST "http://localhost:3000/jobs/parallel?file_id=$FILE_ID" \
     -H "Authorization: Bearer $TOKEN" > /dev/null &
 done
 
-echo "Launched $NUM_JOBS jobs. Open another terminal and run: htop"
+echo "Launched $NUM_JOBS parallel jobs. check htop"
 wait
-

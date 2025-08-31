@@ -9,9 +9,8 @@ WORKDIR /app
 COPY requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Copy app source and public files
-COPY app.py ./
-COPY ../public ./public
+# Copy the application code into the container
+COPY . .
 
 EXPOSE 3000
 

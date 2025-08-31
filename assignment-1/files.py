@@ -38,3 +38,22 @@ async def upload_file(uploaded: UploadFile = File(...), user=Depends(authenticat
     }
 
     return FileUploadResponse(file_id=file_id, filename=safe_name, message="Upload successful")
+
+@router.get("/files/{file_id}")
+async def get_file(file_id: str, user=Depends(authenticate_token)):
+    """
+    Get info about an uploaded file, including any attached movie metadata.
+    """
+    file_info = FILES.get(file_id)
+    if not file_info:
+        raise HTTPException(status_code=404, detail="File not found")
+
+    return {
+        "file_id": file_id,
+        "filename": file_info["original_name"],
+        "path": file_info["path"],
+        "owner": file_info["owner"],
+        "created_at": file_info["created_at"],
+        "movie_info": file_info.get("movie_info")  # new: show attached movie if present
+    }
+
