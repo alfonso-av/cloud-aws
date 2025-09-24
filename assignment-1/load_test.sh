@@ -9,9 +9,10 @@ TOKEN=$(curl -s -X POST http://localhost:3000/login \
   -d '{"username":"CAB432","password":"supersecret"}' | jq -r .authToken)
 
 # 2. Upload test file once
-FILE_ID=$(curl -s -X POST "http://localhost:3000/files" \
+FILE_ID=$(curl -s -X POST "http://localhost:3000/files/upload_with_movie" \
   -H "Authorization: Bearer $TOKEN" \
   -F "uploaded=@sample_input.mp4" | jq -r .file_id)
+
 
 echo "Uploaded sample_input.mp4 with file_id=$FILE_ID"
 

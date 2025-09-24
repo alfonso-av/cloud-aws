@@ -96,6 +96,40 @@ async def create_job(file_id: str, user=Depends(authenticate_token)):
         "message": f"Parallel job created for {original_filename}, now processing."
     }
 
+@router.post("/jobs/parallel")
+async def create_job_parallel(file_id: str, user=Depends(authenticate_token)):
+    file_info = FILES.get(file_id)
+    if not file_info:
+        raise HTTPException(status_code=404, detail="File not found")
+
+    job_id = str(uuid.uuid4())
+    original_filename = file_info["original_name"]
+    timestamp = datetime.now().strftime("%Y-%m-%d-%H-%M-%S")
+    transcoded_name = f"{os.path.splitext(original_filename)[0]}_transcoded_{timestamp}.mp4"
+    output_path = os.path.join(OUTPUT_DIR, transcoded_name)
+
+    JOBS[job_id] = {
+        "job_id": job_id,
+        "owner": user.get("username"),
+        "status": "queued",
+        "original_file": original_filename,
+        "transcoded_file": transcoded_name,
+        "input": file_info["path"],
+        "output": output_path,
+        "created_at": datetime.now().isoformat(timespec="seconds"),
+        "started_at": None,
+        "finished_at": None,
+    }
+
+    # run immediately in parallel
+    asyncio.create_task(run_job(job_id))
+
+    return {
+        "job_id": job_id,
+        "status": "queued",
+        "message": f"Parallel job created for {original_filename}, now processing."
+    }
+
 @router.get("/jobs/{job_id}")
 async def get_job(job_id: str, user=Depends(authenticate_token)):
     """Get the details of a single job, with access control applied."""
